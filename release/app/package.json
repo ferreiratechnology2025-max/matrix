@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "xyz.chatboxapp.ce",
     "productName":  "Matrix",
     "version":  "1.0.0",
@@ -9,7 +9,7 @@
     "main":  "./dist/main/main.js",
     "scripts":  {
                     "rebuild":  "node ../../.erb/scripts/electron-rebuild.cjs",
-                    "postinstall":  "pnpm run rebuild \u0026\u0026 node ../../.erb/scripts/patch-libsql.cjs"
+                    "postinstall":  "pnpm run rebuild && node ../../.erb/scripts/patch-libsql.cjs"
                 },
     "dependencies":  {
                          "@anthropic-ai/sandbox-runtime":  "^0.0.54",

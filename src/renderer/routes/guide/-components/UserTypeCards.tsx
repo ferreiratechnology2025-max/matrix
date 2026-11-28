@@ -32,7 +32,9 @@ export function UserTypeCards({ onSelect, disabled }: UserTypeCardsProps) {
   const cardTexts = {
     novice: {
       title: t("I'm new to this"),
-      description: t('Use the optional Chatbox AI third-party service'),
+      description: t('Use the optional Chatbox AI third-party service', {
+        defaultValue: 'Utilizar o serviço Chatbox AI opcional de terceiros',
+      }),
     },
     expert: {
       title: t('Skip guide'),

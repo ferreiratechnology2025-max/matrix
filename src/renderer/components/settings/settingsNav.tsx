@@ -16,7 +16,6 @@ import {
   IconPalette,
   type IconProps,
   IconRobotFace,
-  IconSparkles,
   IconStack2,
   IconTool,
   IconWand,
@@ -31,7 +30,6 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { featureFlags } from '@/utils/feature-flags'
 
 export type SettingsPageKey =
-  | 'chatbox-ai'
   | 'provider'
   | 'default-models'
   | 'web-search'
@@ -96,10 +94,6 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
         },
       ],
     },
-    {
-      title: 'Third-party services',
-      items: [{ key: 'chatbox-ai', label: 'Chatbox AI (third-party)', noTranslate: true, icon: IconSparkles }],
-    },
     { title: 'Capabilities', items: capabilities },
     {
       title: 'Chat',
@@ -117,7 +111,7 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
           : [{ key: 'hotkeys' as const, label: 'Keyboard Shortcuts', icon: IconKeyboard }]),
         { key: 'data', label: 'Data & Backup', icon: IconDatabase, testId: TestId.settings.navData },
         { key: 'advanced', label: 'Advanced', icon: IconTool, testId: TestId.settings.navAdvanced },
-        { key: 'about', label: 'About & Updates', icon: IconInfoCircle, testId: TestId.settings.navAbout },
+        { key: 'about', label: 'About Matrix', icon: IconInfoCircle, testId: TestId.settings.navAbout },
       ],
     },
   ]

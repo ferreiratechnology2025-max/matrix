@@ -4,21 +4,43 @@ param()
 $ErrorActionPreference = 'Stop'
 
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$NodeExe = 'C:\Users\ferre\AppData\Local\hermes\node\node.exe'
-$PnpmCjs = 'C:\Users\ferre\AppData\Local\node\corepack\v1\pnpm\10.33.2\bin\pnpm.cjs'
 $ExpectedNode = 'v22.23.2'
 $ExpectedPnpm = '10.33.0'
+
+$NodeExe = $env:MATRIX_NODE_PATH
+if ([string]::IsNullOrWhiteSpace($NodeExe)) {
+  $NodeCommand = Get-Command node -ErrorAction SilentlyContinue
+  if ($null -eq $NodeCommand) {
+    throw 'Node não encontrado no PATH. Defina MATRIX_NODE_PATH para o executável Node 22.23.2.'
+  }
+  $NodeExe = $NodeCommand.Source
+}
+
+$PnpmPath = $env:MATRIX_PNPM_PATH
+if ([string]::IsNullOrWhiteSpace($PnpmPath)) {
+  $PnpmCommand = Get-Command pnpm -ErrorAction SilentlyContinue
+  if ($null -eq $PnpmCommand) {
+    throw 'pnpm não encontrado no PATH. Defina MATRIX_PNPM_PATH para pnpm.cmd ou pnpm.cjs 10.33.0.'
+  }
+  $PnpmPath = $PnpmCommand.Source
+}
+
 $NodeDirectory = Split-Path -Parent $NodeExe
+$PnpmIsScript = $PnpmPath -match '\.(cjs|js)$'
 
 if (-not (Test-Path -LiteralPath $NodeExe -PathType Leaf)) {
   throw "Node compatível não encontrado: $NodeExe"
 }
-if (-not (Test-Path -LiteralPath $PnpmCjs -PathType Leaf)) {
-  throw "pnpm do cache não encontrado: $PnpmCjs"
+if (-not (Test-Path -LiteralPath $PnpmPath -PathType Leaf)) {
+  throw "pnpm não encontrado: $PnpmPath"
 }
 
 $nodeVersion = (& $NodeExe --version).Trim()
-$pnpmVersion = (& $NodeExe $PnpmCjs --version).Trim()
+if ($PnpmIsScript) {
+  $pnpmVersion = (& $NodeExe $PnpmPath --version).Trim()
+} else {
+  $pnpmVersion = (& $PnpmPath --version).Trim()
+}
 if ($nodeVersion -ne $ExpectedNode) {
   throw "Node incompatível. Esperado $ExpectedNode; encontrado $nodeVersion"
 }
@@ -27,7 +49,7 @@ if ($pnpmVersion -ne $ExpectedPnpm) {
 }
 
 Write-Host "Node: $nodeVersion ($NodeExe)"
-Write-Host "pnpm: $pnpmVersion ($PnpmCjs)"
+Write-Host "pnpm: $pnpmVersion ($PnpmPath)"
 Write-Host "Projeto: $ProjectRoot"
 
 # The build script recursively invokes pnpm for build:main/preload/renderer.
@@ -39,7 +61,11 @@ $env:npm_node_execpath = $NodeExe
 
 Push-Location $ProjectRoot
 try {
-  & $NodeExe $PnpmCjs run build
+  if ($PnpmIsScript) {
+    & $NodeExe $PnpmPath run build
+  } else {
+    & $PnpmPath run build
+  }
   if ($LASTEXITCODE -ne 0) {
     throw "Build oficial falhou com código $LASTEXITCODE"
   }

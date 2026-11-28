@@ -1,6 +1,6 @@
 import { Button, Flex, Image, Indicator, ScrollArea, Stack, Text } from '@mantine/core'
 import { AutomationAdjacentAttr, TestId } from '@shared/automation/testids'
-import { ModelProviderEnum, type ProviderBaseInfo } from '@shared/types'
+import type { ProviderBaseInfo } from '@shared/types'
 import { IconChevronRight, IconPlus } from '@tabler/icons-react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import clsx from 'clsx'
@@ -32,16 +32,15 @@ export function ProviderList({ providers, onAddProvider }: ProviderListProps) {
   const { providers: availableProviders } = useProviders()
 
   const activatedProviderIds = useMemo(() => new Set(availableProviders.map((p) => p.id)), [availableProviders])
+  const visibleProviders = useMemo(() => providers.filter((p) => p.id !== 'chatbox-ai'), [providers])
 
-  // Matrix prioritizes local/custom providers; Chatbox AI remains available as a third-party integration.
+  // Keep the external Chatbox provider registered for existing sessions, but do not expose
+  // its account/license surface as a first-class Matrix settings destination.
   const sortedProviders = useMemo(() => {
-    const chatboxAI = providers.filter((p) => p.id === ModelProviderEnum.ChatboxAI)
     const activated: ProviderBaseInfo[] = []
     const featured: ProviderBaseInfo[] = []
 
-    for (const p of providers) {
-      if (p.id === ModelProviderEnum.ChatboxAI) continue
-
+    for (const p of visibleProviders) {
       if (activatedProviderIds.has(p.id) || p.isCustom) {
         activated.push(p)
       } else if (FEATURED_PROVIDER_IDS.includes(p.id)) {
@@ -49,8 +48,8 @@ export function ProviderList({ providers, onAddProvider }: ProviderListProps) {
       }
     }
 
-    return [...chatboxAI, ...activated, ...featured]
-  }, [providers, activatedProviderIds])
+    return [...activated, ...featured]
+  }, [visibleProviders, activatedProviderIds])
 
   return (
     <Stack
@@ -67,7 +66,7 @@ export function ProviderList({ providers, onAddProvider }: ProviderListProps) {
           {sortedProviders.map((provider) => (
             <Link
               key={provider.id}
-              to={provider.id === 'chatbox-ai' ? `/settings/provider/chatbox-ai` : `/settings/provider/$providerId`}
+              to="/settings/provider/$providerId"
               params={{ providerId: provider.id }}
               className={'block no-underline'}
               data-testid={TestId.settings.providerItem}
@@ -103,7 +102,7 @@ export function ProviderList({ providers, onAddProvider }: ProviderListProps) {
                   flex={isSmallScreen ? 1 : undefined}
                   className="!text-inherit whitespace-nowrap overflow-hidden text-ellipsis"
                 >
-                  {provider.id === 'chatbox-ai' ? 'Chatbox AI (third-party)' : t(provider.name)}
+                  {t(provider.name)}
                 </Text>
 
                 {activatedProviderIds.has(provider.id) && (

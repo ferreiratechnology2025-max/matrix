@@ -37,7 +37,7 @@ exports.default = async function ensureAppDeps(context) {
   })
 
   verifyInstalledRuntimeDeps(appDir)
-  verifyVersionsMatchPnpmWorkspace(appDir)
+  verifyVersionsMatchPnpmWorkspace(appDir, projectDir)
 
   // Remove type-only packages that are not needed at runtime.
   // @anthropic-ai/sandbox-runtime incorrectly lists @types/lodash-es
@@ -95,22 +95,23 @@ function getProjectRegistry(projectDir, options = {}) {
  * Type-only packages (@types/*, undici-types) are excluded: they are removed
  * from disk before packaging and never needed at runtime.
  */
-function readPnpmProductionDependencyTree(appDir) {
+function readPnpmWorkspaceDependencyTree(projectDir) {
   return execSync(
-    'pnpm list --prod --json --depth Infinity --silent --loglevel=error --lockfile-only',
+    'pnpm list --prod=false --json --depth Infinity --silent --loglevel=error --lockfile-only',
     {
-      cwd: appDir,
+      cwd: projectDir,
       stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
       env: { ...process.env, COREPACK_ENABLE_STRICT: '0' },
     },
   ).toString()
 }
 
-function verifyVersionsMatchPnpmWorkspace(appDir, options = {}) {
-  const readPnpmList = options.readPnpmList || readPnpmProductionDependencyTree
+function verifyVersionsMatchPnpmWorkspace(appDir, projectDir, options = {}) {
+  const readPnpmList = options.readPnpmList || (() => readPnpmWorkspaceDependencyTree(projectDir))
   let pnpmList
   try {
-    const output = readPnpmList(appDir)
+    const output = readPnpmList()
     pnpmList = JSON.parse(output)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -121,9 +122,16 @@ function verifyVersionsMatchPnpmWorkspace(appDir, options = {}) {
 
   const pnpmVersions = new Map()
   const walk = (node) => {
-    for (const [depName, dep] of Object.entries(node?.dependencies || {})) {
+    const dependencyGroups = {
+      ...(node?.dependencies || {}),
+      ...(node?.devDependencies || {}),
+    }
+    for (const [depName, dep] of Object.entries(dependencyGroups)) {
       if (dep && dep.version) {
-        pnpmVersions.set(depName, dep.version)
+        if (!pnpmVersions.has(depName)) {
+          pnpmVersions.set(depName, new Set())
+        }
+        pnpmVersions.get(depName).add(dep.version)
       }
       walk(dep)
     }
@@ -141,17 +149,26 @@ function verifyVersionsMatchPnpmWorkspace(appDir, options = {}) {
   }
 
   const npmLock = JSON.parse(fs.readFileSync(path.join(appDir, 'package-lock.json'), 'utf8'))
+  const runtimeNpmVersions = new Map()
+  for (const [packagePath, packageInfo] of Object.entries(npmLock.packages || {})) {
+    const match = packagePath.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)$/)
+    if (match && packageInfo?.version) {
+      runtimeNpmVersions.set(match[1], packageInfo.version)
+    }
+  }
+
   const mismatches = []
-  for (const [name, pnpmVersion] of pnpmVersions) {
+  for (const [name, npmVersion] of runtimeNpmVersions) {
     if (name.startsWith('@types/') || name === 'undici-types') {
       continue
     }
-    const npmKey = Object.keys(npmLock.packages).find((key) => {
-      return key === `node_modules/${name}` || key.endsWith(`/node_modules/${name}`)
-    })
-    const npmVersion = npmKey != null ? npmLock.packages[npmKey].version : undefined
-    if (npmVersion !== pnpmVersion) {
-      mismatches.push(`  ${name}: npm lock ${npmVersion ?? '(missing)'} != pnpm lock ${pnpmVersion}`)
+    const pnpmVersionsForName = pnpmVersions.get(name)
+    if (pnpmVersionsForName == null) {
+      mismatches.push(`  ${name}: npm lock ${npmVersion} != pnpm lock (missing)`)
+    } else if (!pnpmVersionsForName.has(npmVersion)) {
+      mismatches.push(
+        `  ${name}: npm lock ${npmVersion} != pnpm lock ${Array.from(pnpmVersionsForName).join(' or ')}`,
+      )
     }
   }
 

@@ -195,21 +195,10 @@ export function useGuideSession(): UseGuideSessionReturn {
         setHasValidConfig(false)
       }
       // Show initial greeting with cards using fast streaming
-      const greeting = t(`## 👋 Welcome to Matrix
-
-Matrix is an **AI workspace** for conversations, specialists, persistent memory, Skills, tools, and multiple model providers.
-
-### ✨ Core capabilities
-- 🔐 **Local First** — Your data stays on your device
-- 🎯 **Multiple Providers** — Connect local services such as Ollama or your own API keys
-- 🧠 **Persistent Memory** — Keep useful context available across conversations
-
-### 🔧 Setup
-Choose a local/custom provider, or optionally enable the **Chatbox AI third-party service**. Matrix does not require an account with that service.
-
----
-
-**Now, let me help you get set up!** First, tell me about your AI experience:`)
+      const greeting = t('Matrix onboarding greeting', {
+        defaultValue:
+          '## 👋 Bem-vindo ao Matrix\n\nO Matrix é um **espaço de trabalho de IA** para conversas, especialistas, memória persistente, Skills, ferramentas e múltiplos provedores de modelos.\n\n### ✨ Capacidades principais\n- 🔐 **Local First** — Os seus dados permanecem no seu dispositivo\n- 🎯 **Múltiplos provedores** — Ligue serviços locais como o Ollama ou utilize as suas próprias chaves de API\n- 🧠 **Memória persistente** — Mantenha contexto útil disponível entre conversas\n\n### 🔧 Configuração\nEscolha um provedor local ou personalizado. O serviço Chatbox AI permanece disponível apenas como integração externa opcional; o Matrix não exige uma conta nesse serviço.\n\n---\n\n**Agora, vou ajudá-lo a configurar tudo!** Primeiro, diga-me qual é a sua experiência com IA:',
+      })
 
       // Stream greeting with fast speed
       const messageId = generateMessageId()

@@ -1,8 +1,6 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
-import { useEffect } from 'react'
 import { z } from 'zod'
-import { useIsSmallScreen } from '@/hooks/useScreenChange'
 
 const searchSchema = z.object({
   settings: z.string().optional(), // b64 encoded config
@@ -14,13 +12,5 @@ export const Route = createFileRoute('/settings/')({
 })
 
 export function RouteComponent() {
-  const isSmallScreen = useIsSmallScreen()
-  const navigate = useNavigate()
-  useEffect(() => {
-    if (!isSmallScreen) {
-      navigate({ to: '/settings/chatbox-ai', replace: true })
-    }
-  }, [isSmallScreen, navigate])
-
-  return null
+  return <Navigate to="/settings/provider" replace />
 }

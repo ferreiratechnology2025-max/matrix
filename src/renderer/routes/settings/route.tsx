@@ -11,6 +11,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import clsx from 'clsx'
+import type { TFunction } from 'i18next'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Toaster } from 'sonner'
@@ -35,6 +36,10 @@ export const Route = createFileRoute('/settings')({
 const NESTED_PAGE_TITLES: Record<string, string> = {
   'app-icon': 'App icon',
   archive: 'Archived Chats',
+}
+
+function translateSettingsLabel(t: TFunction, label: string): string {
+  return label === 'About Matrix' ? String(t(label, { defaultValue: 'Sobre o Matrix' })) : String(t(label))
 }
 
 function useSettingsSection() {
@@ -63,7 +68,7 @@ export function RouteComponent() {
         : navItem
           ? navItem.noTranslate
             ? navItem.label
-            : t(navItem.label)
+            : translateSettingsLabel(t, navItem.label)
           : t('Settings')
 
   return (
@@ -106,7 +111,7 @@ function useSettingsSearch(query: string): SettingsSearchResult[] {
     if (!normalized) return []
     const navItems = getSettingsNavGroups().flatMap((group) => group.items)
     const pageLabel = (item: SettingsNavItem | undefined) =>
-      item ? (item.noTranslate ? item.label : String(t(item.label))) : ''
+      item ? (item.noTranslate ? item.label : translateSettingsLabel(t, item.label)) : ''
     const pages: SettingsSearchResult[] = navItems.map((item) => ({
       key: `page:${item.key}`,
       entry: { page: item.key, label: item.label },
@@ -245,7 +250,8 @@ export function SettingsRoot() {
     if (result.entry.id) settingsHighlightStore.getState().highlight(result.entry.id)
   }
 
-  const itemLabel = (item: SettingsNavItem) => (item.noTranslate ? item.label : t(item.label))
+  const itemLabel = (item: SettingsNavItem) =>
+    item.noTranslate ? item.label : translateSettingsLabel(t, item.label)
 
   if (isSmallScreen) {
     if (!isIndex) {
