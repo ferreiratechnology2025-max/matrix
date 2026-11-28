@@ -108,7 +108,7 @@ export default class DesktopPlatform implements Platform {
     return this.ipc.onUpdaterError(callback)
   }
   public async checkForUpdate(): Promise<{ started: boolean }> {
-    return this.ipc.invoke('updater:check')
+    return { started: false }
   }
   public onNavigate(callback: (path: string) => void): () => void {
     return window.electronAPI.onNavigate(callback)
@@ -362,7 +362,7 @@ export default class DesktopPlatform implements Platform {
   }
 
   public async installUpdate() {
-    return this.ipc.invoke('install-update')
+    return undefined
   }
 
   public async switchTheme(theme: 'dark' | 'light') {

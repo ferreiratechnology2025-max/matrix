@@ -130,7 +130,7 @@ const SLOT_ICONS = {
 } as const
 
 const PARSER_OPTION_LABELS: Record<string, string> = {
-  'chatbox-ai': 'Chatbox AI',
+  'chatbox-ai': 'Chatbox AI (third-party)',
   local: 'Built-in parser',
   mineru: 'MinerU',
   deepseek: 'DeepSeek',
@@ -160,7 +160,7 @@ export function RouteComponent() {
   const runningRef = useRef(false)
 
   const licenseKey = settings.licenseKey
-  const chatboxAIAutoText = licenseKey ? t('Auto (Use Chatbox AI)')! : t('None')!
+  const chatboxAIAutoText = licenseKey ? t('Auto (Use Chatbox AI, third-party)')! : t('None')!
 
   const chatboxImageGroups = useMemo(
     () => imageModelGroups.filter((group) => group.providerId === ModelProviderEnum.ChatboxAI),
@@ -416,7 +416,7 @@ export function RouteComponent() {
           void NiceModal.show('confirm', {
             title: t('Reset model selections?'),
             message: t(
-              'This replaces your selections on this page with automatic models and Chatbox services. Your provider credentials are kept. Some services require Chatbox AI.'
+              'This replaces your selections on this page with automatic models and optional third-party services. Your provider credentials are kept. Some services require Chatbox AI.'
             ),
             confirmText: t('Reset selections'),
             cancelText: t('Cancel'),
@@ -601,7 +601,7 @@ function SlotSelector(
   if (props.slotId === 'search') {
     const options = WEB_SEARCH_PROVIDERS.map((item) => ({
       value: item.value,
-      label: item.value === 'build-in' ? t('Chatbox AI Search') : item.label,
+      label: item.value === 'build-in' ? t('Chatbox AI Search (third-party)') : item.label,
     }))
     return (
       <AdaptiveSelect
@@ -726,14 +726,14 @@ function autoTextForSlot(
 ) {
   if (slotId === 'llm') return t('Auto (Use Last Used)')
   if (slotId === 'fast') return t('Auto (Use Chat Model)')
-  if (slotId === 'image') return licenseKey ? t('Chatbox AI / Image model') : t('None')
+  if (slotId === 'image') return licenseKey ? t('Chatbox AI (third-party) / Image model') : t('None')
   return chatboxAIAutoText
 }
 
 function displayTextForSlot(props: Parameters<typeof SlotCard>[0], autoText: string, t: (key: string) => string) {
   if (props.slotId === 'parser') return t(PARSER_OPTION_LABELS[props.parser] || props.parser)
   if (props.slotId === 'search') {
-    if (props.search === 'build-in') return t('Chatbox AI Search')
+    if (props.search === 'build-in') return t('Chatbox AI Search (third-party)')
     return WEB_SEARCH_PROVIDERS.find((item) => item.value === props.search)?.label || props.search
   }
   if (props.slotId === 'image') {

@@ -1,11 +1,9 @@
-import { Anchor, Button, Flex, Image, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Button, Flex, Image, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { IconArrowRight } from '@tabler/icons-react'
 import { forwardRef, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
-import icon from '@/static/icon.png'
+import matrixIcon from '@/static/matrix-icon.svg?url'
 import * as premiumActions from '@/stores/premiumActions'
 import { settingsStore } from '@/stores/settingsStore'
 import { EmailCodeLoginModal } from './EmailCodeLoginModal'
@@ -39,7 +37,7 @@ export const LoginView = forwardRef<HTMLDivElement, LoginViewProps>(
         <Stack gap="xs">
           <Flex align="center" justify="space-between">
             <Flex gap="md" align="center">
-              <Image src={icon} w={48} h={48} />
+              <Image src={matrixIcon} w={48} h={48} />
             </Flex>
             <Flex gap="xs" align="center">
               <Text c="chatbox-tertiary" className="text-right">
@@ -57,9 +55,9 @@ export const LoginView = forwardRef<HTMLDivElement, LoginViewProps>(
           </Flex>
           <Stack gap="0">
             <Title order={3} c="chatbox-primary">
-              {t('Welcome to Chatbox')}
+              {t('Optional third-party service')}
             </Title>
-            <Text c="chatbox-tertiary">{t('Log in to your Chatbox account')}</Text>
+            <Text c="chatbox-tertiary">{t('Connect Chatbox AI as an optional external provider')}</Text>
           </Stack>
         </Stack>
         <Stack gap="md">
@@ -68,37 +66,11 @@ export const LoginView = forwardRef<HTMLDivElement, LoginViewProps>(
               <Button
                 fullWidth
                 onClick={() => {
-                  trackJkClickEvent(JK_EVENTS.LOGIN_BUTTON_CLICK, {
-                    pageName: JK_PAGE_NAMES.SETTING_PAGE,
-                  })
                   setLoginModalOpened(true)
                 }}
               >
-                {t('Login')}
+                {t('Connect third-party account')}
               </Button>
-              <Text c="chatbox-tertiary">
-                {t('By continuing, you agree to our')}{' '}
-                <Anchor
-                  size="sm"
-                  href="https://chatboxai.app/terms"
-                  target="_blank"
-                  underline="hover"
-                  c="chatbox-tertiary"
-                >
-                  {t('Terms of Service')}
-                </Anchor>
-                . {t('Read our')}{' '}
-                <Anchor
-                  size="sm"
-                  href="https://chatboxai.app/privacy"
-                  target="_blank"
-                  underline="hover"
-                  c="chatbox-tertiary"
-                >
-                  {t('Privacy Policy')}
-                </Anchor>
-                .
-              </Text>
             </Stack>
           </Flex>
         </Stack>

@@ -84,7 +84,6 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
   ]
 
   return [
-    { title: 'Account', items: [{ key: 'chatbox-ai', label: 'Chatbox AI', noTranslate: true, icon: IconSparkles }] },
     {
       title: 'Models',
       items: [
@@ -96,6 +95,10 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
           testId: TestId.settings.navDefaultModels,
         },
       ],
+    },
+    {
+      title: 'Third-party services',
+      items: [{ key: 'chatbox-ai', label: 'Chatbox AI (third-party)', noTranslate: true, icon: IconSparkles }],
     },
     { title: 'Capabilities', items: capabilities },
     {

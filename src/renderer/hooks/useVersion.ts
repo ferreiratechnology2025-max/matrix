@@ -47,10 +47,14 @@ export default function useVersion() {
   const updateCheckTimer = useRef<NodeJS.Timeout>()
   useEffect(() => {
     const handler = async () => {
-      const config = await platform.getConfig()
-      const settings = await platform.getSettings()
       const version = await platform.getVersion()
       _setVersion(version)
+      if (platform.type === 'desktop') {
+        setNeedCheckUpdate(false)
+        return
+      }
+      const config = await platform.getConfig()
+      const settings = await platform.getSettings()
       try {
         const os = await platform.getPlatform()
         const needUpdate = await remote.checkNeedUpdate(version, os, config, settings)

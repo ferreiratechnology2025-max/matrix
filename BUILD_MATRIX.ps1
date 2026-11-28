@@ -43,6 +43,23 @@ try {
   if ($LASTEXITCODE -ne 0) {
     throw "Build oficial falhou com código $LASTEXITCODE"
   }
+
+  # The unpacked development artifact needs the Matrix icon before Electron
+  # starts the tray and BrowserWindow. Keep this copy inside the official
+  # build procedure so the runtime cannot fall back to the upstream icon.
+  $ReleaseAssets = Join-Path $ProjectRoot 'release\app\assets'
+  New-Item -ItemType Directory -Force -Path $ReleaseAssets | Out-Null
+  Copy-Item -LiteralPath (Join-Path $ProjectRoot 'assets\matrix-icon.svg') -Destination (Join-Path $ReleaseAssets 'matrix-icon.svg') -Force
+
+  # electron-vite keeps the runtime package manifest under release/app. Align
+  # only its user-facing metadata; the technical package name and namespaces
+  # remain those of the preserved Chatbox CE base.
+  $RuntimePackagePath = Join-Path $ProjectRoot 'release\app\package.json'
+  $RuntimePackage = Get-Content -LiteralPath $RuntimePackagePath -Raw | ConvertFrom-Json
+  $RuntimePackage.productName = 'Matrix'
+  $RuntimePackage.version = '1.0.0'
+  $RuntimePackage.author = @{ name = 'Ferreira Technology' }
+  $RuntimePackage | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $RuntimePackagePath -Encoding utf8
 }
 finally {
   Pop-Location

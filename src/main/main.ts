@@ -384,7 +384,7 @@ function unregisterShortcuts() {
 
 function createTray() {
   const locale = new Locale()
-  let iconPath = getAssetPath('icon.png')
+  let iconPath = getAssetPath('matrix-icon.svg')
   if (process.platform === 'darwin') {
     // 生成 iconTemplate.png 的命令
     // gm convert -background none ./iconTemplateRawPreview.png -resize 130% -gravity center -extent 512x512 iconTemplateRaw.png
@@ -392,7 +392,7 @@ function createTray() {
     // gm convert ./iconTemplateRaw.png -colorspace gray -negate -threshold 50% -resize 64x64 -units PixelsPerInch -density 144 iconTemplate@2x.png
     iconPath = getAssetPath('iconTemplate.png')
   } else if (process.platform === 'win32') {
-    iconPath = getAssetPath('icon.ico')
+    iconPath = getAssetPath('matrix-icon.svg')
   }
   tray = new Tray(iconPath)
   const contextMenu = Menu.buildFromTemplate([
@@ -407,7 +407,7 @@ function createTray() {
       accelerator: 'Command+Q',
     },
   ])
-  tray.setToolTip('Chatbox')
+  tray.setToolTip('Matrix')
   tray.setContextMenu(contextMenu)
   tray.on('double-click', showOrHideWindow)
   return tray
@@ -489,7 +489,7 @@ async function createWindow() {
     state.height = bounds.height
   }
 
-  const qaWindowTitle = MAIN_RUNTIME_POLICY.qaTaskId ? `[QA:${MAIN_RUNTIME_POLICY.qaTaskId}] Chatbox` : undefined
+  const qaWindowTitle = MAIN_RUNTIME_POLICY.qaTaskId ? `[QA:${MAIN_RUNTIME_POLICY.qaTaskId}] Matrix` : undefined
 
   mainWindow = new BrowserWindow({
     show: false,
@@ -505,7 +505,7 @@ async function createWindow() {
     y: state.y,
     minWidth: windowState.minWidth,
     minHeight: windowState.minHeight,
-    icon: getAssetPath('icon.png'),
+    icon: getAssetPath('matrix-icon.svg'),
     webPreferences: {
       spellcheck: true,
       webSecurity: false, // 其中一个作用是解决跨域问题

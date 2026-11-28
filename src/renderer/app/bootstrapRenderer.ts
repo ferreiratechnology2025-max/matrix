@@ -25,7 +25,6 @@ import { initLoginLicenseStateReconciliation } from '@/stores/premiumActions'
 import { initRecentDirectoriesStore } from '@/stores/recentDirectoriesStore'
 import { isSessionGenerating } from '@/stores/sessionActivityStore'
 import { initSettingsStore } from '@/stores/settingsStore'
-import { initUpdateListeners } from '@/stores/updateStore'
 import { reportError } from '@/utils/sentry'
 import type { RendererApplication } from './createRendererApplication'
 import { sessionRepository } from './renderer-application'
@@ -129,7 +128,6 @@ export async function bootstrapRenderer(application: RendererApplication): Promi
   scheduleStorageCleanup(sessionMigrationTrickle)
 
   if (platform.type === 'desktop') {
-    initUpdateListeners()
     initSessionAttachmentRagMaintenance({ sessionMigrationDone: sessionMigrationTrickle.done })
   }
   initSessionPresentationBindings()

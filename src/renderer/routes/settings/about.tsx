@@ -1,46 +1,37 @@
 import { Button, Flex, Image } from '@mantine/core'
 import { IconChevronRight } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import { SettingRow, SettingSwitchRow, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
-import useVersion from '@/hooks/useVersion'
 import platform from '@/platform'
 import { router } from '@/router'
-import { UpdateSection } from '@/routes/about'
-import iconPNG from '@/static/icon.png'
-import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
+import matrixIcon from '@/static/matrix-icon.svg?url'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 export const Route = createFileRoute('/settings/about')({
   component: RouteComponent,
 })
 
 export function RouteComponent() {
-  const { t } = useTranslation()
-  const version = useVersion()
-  const language = useLanguage()
   const autoLaunch = useSettingsStore((s) => s.autoLaunch)
-  const autoUpdate = useSettingsStore((s) => s.autoUpdate)
-  const betaUpdate = useSettingsStore((s) => s.betaUpdate)
   const setSettings = useSettingsStore((s) => s.setSettings)
-  const hasVersion = /\d/.test(version.version)
 
   return (
-    <SettingsPage title={t('About & Updates')} description={t('Version, updates and startup behavior.')}>
+    <SettingsPage title="Sobre o Matrix" description="Identidade, versão e comportamento de inicialização.">
       <SettingsSection>
         <SettingRow
           id="version"
           label={
             <Flex align="center" gap="sm">
-              <Image src={iconPNG} w={32} h={32} radius="md" />
-              <span>Chatbox{hasVersion ? ` ${version.version}` : ''}</span>
+              <Image src={matrixIcon} w={32} h={32} radius="md" />
+              <span>Matrix 1.0.0</span>
             </Flex>
           }
-          control={<UpdateSection language={language} needCheckUpdate={version.needCheckUpdate} />}
+          control={<span className="text-sm text-chatbox-tertiary">Atualizações manuais</span>}
         />
         <SettingRow
-          id="about-chatbox"
-          label={t('About Chatbox')}
+          id="about-matrix"
+          label="Sobre o Matrix"
           control={
             <Button
               // The app router, not the settings one: settings can be open as an overlay whose
@@ -51,31 +42,18 @@ export function RouteComponent() {
               size="compact-sm"
               rightSection={<ScalableIcon icon={IconChevronRight} size={16} />}
             >
-              {t('View')}
+              Ver detalhes
             </Button>
           }
         />
       </SettingsSection>
       {platform.type === 'desktop' && (
-        <SettingsSection title={t('Startup & updates')}>
+        <SettingsSection title="Inicialização">
           <SettingSwitchRow
             id="auto-launch"
-            label={t('Launch at system startup')}
+            label="Iniciar com o sistema"
             checked={autoLaunch}
             onChange={(checked) => setSettings({ autoLaunch: checked })}
-          />
-          <SettingSwitchRow
-            id="auto-update"
-            label={t('Automatic updates')}
-            checked={autoUpdate}
-            onChange={(checked) => setSettings({ autoUpdate: checked })}
-          />
-          <SettingSwitchRow
-            id="beta-update"
-            label={t('Beta updates')}
-            description={t('Get new features earlier; beta builds may be less stable.')}
-            checked={betaUpdate}
-            onChange={(checked) => setSettings({ betaUpdate: checked })}
           />
         </SettingsSection>
       )}

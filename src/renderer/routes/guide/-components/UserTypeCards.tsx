@@ -5,7 +5,7 @@
 import { Box, Flex, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import iconChatbox from '@/static/icons/icon-chatbox.svg'
+import matrixIcon from '@/static/matrix-icon.svg'
 import iconSkip from '@/static/icons/icon-skip.svg'
 import type { UserType } from '../-hooks/useGuideSession'
 
@@ -21,7 +21,7 @@ interface CardConfig {
 }
 
 const cardConfigs: CardConfig[] = [
-  { type: 'novice', icon: iconChatbox, highlighted: true },
+  { type: 'novice', icon: matrixIcon, highlighted: true },
   { type: 'expert', icon: iconSkip, highlighted: false },
 ]
 
@@ -32,7 +32,7 @@ export function UserTypeCards({ onSelect, disabled }: UserTypeCardsProps) {
   const cardTexts = {
     novice: {
       title: t("I'm new to this"),
-      description: t('Use Chatbox AI service'),
+      description: t('Use the optional Chatbox AI third-party service'),
     },
     expert: {
       title: t('Skip guide'),

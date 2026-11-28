@@ -1,15 +1,12 @@
-import { Stack, Transition } from '@mantine/core'
-import { type ModelProvider, ModelProviderEnum } from '@shared/types'
+import { Stack, Text, Transition } from '@mantine/core'
 import { useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import useChatboxAIModels from '@/hooks/useChatboxAIModels'
-import { useLanguage, useProviderSettings, useSettingsStore } from '@/stores/settingsStore'
+import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
 import { VIEW_TRANSITION_DURATION, VIEW_TRANSITION_TIMING } from './constants'
 import { LicenseKeyView } from './LicenseKeyView'
 import { LicenseSelectionModal } from './LicenseSelectionModal'
 import { LoggedInView } from './LoggedInView'
 import { LoginView } from './LoginView'
-import { ModelManagement } from './ModelManagement'
 import type { ViewMode } from './types'
 import { useAuthTokens } from './useAuthTokens'
 
@@ -21,9 +18,6 @@ export function ChatboxAISettings({ padded = false }: { padded?: boolean }) {
     },
   })
   const language = useLanguage()
-  const providerId: ModelProvider = ModelProviderEnum.ChatboxAI
-  const { providerSettings, setProviderSettings } = useProviderSettings(providerId)
-
   const licenseActivationMethod = useSettingsStore((state) => state.licenseActivationMethod)
 
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
@@ -45,21 +39,6 @@ export function ChatboxAISettings({ padded = false }: { padded?: boolean }) {
 
   const { isLoggedIn, clearAuthTokens, saveAuthTokens, afterLogin, consumeLogin } = useAuthTokens()
   const licenseKey = useSettingsStore((state) => state.licenseKey)
-
-  const { allChatboxAIModels, chatboxAIModels, refetch: refetchChatboxAIModels } = useChatboxAIModels()
-
-  const deleteModel = (modelId: string) => {
-    setProviderSettings({
-      excludedModels: [...(providerSettings?.excludedModels || []), modelId],
-    })
-  }
-
-  const resetModels = () => {
-    setProviderSettings({
-      models: [],
-      excludedModels: [],
-    })
-  }
 
   const [licenseModalState, setLicenseModalState] = useState<{
     show: boolean
@@ -145,6 +124,14 @@ export function ChatboxAISettings({ padded = false }: { padded?: boolean }) {
 
   return (
     <Stack gap="xxl" p={padded ? 'md' : undefined}>
+      <Stack gap="xs">
+        <Text fw={600}>Optional third-party service</Text>
+        <Text size="sm" c="chatbox-tertiary">
+          Connect Chatbox AI only if you choose to use it as an external model provider. Matrix has no required account,
+          subscription, or commercial model catalog.
+        </Text>
+      </Stack>
+
       {/* License Selection Modal */}
       <LicenseSelectionModal
         opened={licenseModalState.show}
@@ -211,23 +198,6 @@ export function ChatboxAISettings({ padded = false }: { padded?: boolean }) {
         </Transition>
       </div>
 
-      <ModelManagement
-        chatboxAIModels={chatboxAIModels}
-        allChatboxAIModels={allChatboxAIModels}
-        onDeleteModel={deleteModel}
-        onResetModels={resetModels}
-        onFetchModels={refetchChatboxAIModels}
-        onAddModel={(model) =>
-          setProviderSettings({
-            excludedModels: (providerSettings?.excludedModels || []).filter((m) => m !== model.modelId),
-          })
-        }
-        onRemoveModel={(modelId) =>
-          setProviderSettings({
-            excludedModels: [...(providerSettings?.excludedModels || []), modelId],
-          })
-        }
-      />
     </Stack>
   )
 }

@@ -9,7 +9,6 @@ import { trackJkClickEvent } from '@/analytics/jk'
 import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { cancelConfetti, confetti } from '@/components/Confetti'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
 import { authInfoStore, useAuthInfoStore } from '@/stores/authInfoStore'
 import { onboardingStore, useOnboardingStore } from '@/stores/onboardingStore'
@@ -196,60 +195,21 @@ export function useGuideSession(): UseGuideSessionReturn {
         setHasValidConfig(false)
       }
       // Show initial greeting with cards using fast streaming
-      const isChinese = language.startsWith('zh')
-      const guideUrl = buildChatboxUrl('/redirect_app/guide')
-      const helpCenterUrl = buildChatboxUrl('/redirect_app/help_center')
+      const greeting = t(`## 👋 Welcome to Matrix
 
-      const greeting = isChinese
-        ? [
-            t(`## 👋 Hey! I'm Boxy, your setup guide assistant.
+Matrix is an **AI workspace** for conversations, specialists, persistent memory, Skills, tools, and multiple model providers.
 
-Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
+### ✨ Core capabilities
+- 🔐 **Local First** — Your data stays on your device
+- 🎯 **Multiple Providers** — Connect local services such as Ollama or your own API keys
+- 🧠 **Persistent Memory** — Keep useful context available across conversations
 
-### ✨ Key Features
-- 🔐 **Local First** — Your data stays on your device, ensuring privacy and security
-- 🎯 **Multi-Model Support** — One app, chat with all AI models
-- 📚 **Knowledge Base** — Let AI understand your private documents
-
-### 📖 Get Help
-- 🎬 [Xiaohongshu Setup Guide](https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f) — Step-by-step tutorial (Recommended)
-- 📕 [Product Manual](`),
-            guideUrl,
-            t(`) — Detailed feature documentation
-- 🆘 [Help Center](`),
-            helpCenterUrl,
-            t(`) — FAQs
-- 📮 Contact us: hi@chatboxai.com
-
-💡 Follow Chatbox on [Xiaohongshu](https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f) for the latest updates and tips
+### 🔧 Setup
+Choose a local/custom provider, or optionally enable the **Chatbox AI third-party service**. Matrix does not require an account with that service.
 
 ---
 
-**Now, let me help you get set up!** First, tell me about your AI experience:`),
-          ].join('')
-        : [
-            t(`## 👋 Hey! I'm Boxy, your setup guide assistant.
-
-Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
-
-### ✨ Key Features
-- 🔐 **Local First** — Your data stays on your device, ensuring privacy and security
-- 🎯 **Multi-Model Support** — One app, chat with all AI models
-- 📚 **Knowledge Base** — Let AI understand your private documents
-
-### 📖 Get Help
-- 📕 [Product Manual](`),
-            guideUrl,
-            t(`) — Detailed feature documentation
-- 🆘 [Help Center](`),
-            helpCenterUrl,
-            t(`) — FAQs
-- 📮 Contact us: hi@chatboxai.com
-
----
-
-**Now, let me help you get set up!** First, tell me about your AI experience:`),
-          ].join('')
+**Now, let me help you get set up!** First, tell me about your AI experience:`)
 
       // Stream greeting with fast speed
       const messageId = generateMessageId()

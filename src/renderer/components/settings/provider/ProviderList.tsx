@@ -33,7 +33,7 @@ export function ProviderList({ providers, onAddProvider }: ProviderListProps) {
 
   const activatedProviderIds = useMemo(() => new Set(availableProviders.map((p) => p.id)), [availableProviders])
 
-  // Sort providers: ChatboxAI first, then activated/custom providers, then featured presets
+  // Matrix prioritizes local/custom providers; Chatbox AI remains available as a third-party integration.
   const sortedProviders = useMemo(() => {
     const chatboxAI = providers.filter((p) => p.id === ModelProviderEnum.ChatboxAI)
     const activated: ProviderBaseInfo[] = []
@@ -103,7 +103,7 @@ export function ProviderList({ providers, onAddProvider }: ProviderListProps) {
                   flex={isSmallScreen ? 1 : undefined}
                   className="!text-inherit whitespace-nowrap overflow-hidden text-ellipsis"
                 >
-                  {t(provider.name)}
+                  {provider.id === 'chatbox-ai' ? 'Chatbox AI (third-party)' : t(provider.name)}
                 </Text>
 
                 {activatedProviderIds.has(provider.id) && (
