@@ -1,13 +1,10 @@
-import { CircularProgress, Link } from '@mui/material'
+import { Link } from '@mui/material'
 import { ChatboxAIAPIError } from '@shared/models/errors'
-import { type CSSProperties, type FC, type ReactNode, useRef, useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import type { CSSProperties, FC } from 'react'
+import { Trans } from 'react-i18next'
 import LinkTargetBlank from '@/components/common/Link'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { trackingEvent } from '@/packages/event'
-import { openLinkWithAuth } from '@/packages/openLinkWithAuth'
 import { buildChatboxUrl } from '@/packages/remote'
-import platform from '@/platform'
 import { useAuthInfoStore } from '@/stores/authInfoStore'
 import * as settingActions from '@/stores/settingActions'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -22,59 +19,6 @@ interface ChatboxAIErrorMessageProps {
 }
 
 const SUPPORTED_WEB_BROWSING_MODELS = 'gemini-2.0-flash(API), perplexity API'
-
-function ClaimFreePlanLink({ children, linkStyle }: { children?: ReactNode; linkStyle?: CSSProperties }) {
-  const { t } = useTranslation()
-  const [pending, setPending] = useState(false)
-  const [opened, setOpened] = useState(false)
-  const pendingRef = useRef(false)
-
-  const handleClick = async () => {
-    if (pendingRef.current) return
-    pendingRef.current = true
-    setPending(true)
-    try {
-      await openLinkWithAuth(
-        buildChatboxUrl(
-          `/redirect_app/claim_free_plan/${settingActions.getLanguage()}/?utm_source=app&utm_content=msg_license_not_found_claim_free`
-        )
-      )
-      setOpened(true)
-    } catch (error) {
-      console.error('Failed to open Chatbox AI free plan page:', error)
-    } finally {
-      pendingRef.current = false
-      setPending(false)
-    }
-  }
-
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      <Link component="button" type="button" style={linkStyle} disabled={pending} onClick={() => void handleClick()}>
-        {children}
-      </Link>
-      {pending && <CircularProgress size={12} aria-label={t('Loading...') || 'Loading...'} />}
-      {opened && (
-        <span>
-          {' '}
-          <Trans
-            i18nKey="After claiming your free plan, open Chatbox AI settings to activate it"
-            components={{
-              OpenChatboxSettingsButton: (
-                <Link
-                  component="button"
-                  type="button"
-                  style={linkStyle}
-                  onClick={() => navigateToSettings('chatbox-ai?view=login')}
-                />
-              ),
-            }}
-          />
-        </span>
-      )}
-    </span>
-  )
-}
 
 /**
  * Renders a localized message for a known ChatboxAIAPIError code, with action
@@ -99,7 +43,7 @@ export const ChatboxAIErrorMessage: FC<ChatboxAIErrorMessageProps> = ({
           isLoggedIn && isManualLicense && detail.name === 'license_not_found'
             ? 'Chatbox AI manual license not found'
             : isLoggedIn
-              ? 'Chatbox AI license missing for signed-in user'
+              ? 'You have selected Chatbox AI as the model provider, but a license key has not been entered yet. Please <OpenSettingButton>click here to open Settings</OpenSettingButton> and enter your license key, or choose a different model provider.'
               : 'Chatbox AI license missing for signed-out user'
         }
         components={{
@@ -111,7 +55,14 @@ export const ChatboxAIErrorMessage: FC<ChatboxAIErrorMessageProps> = ({
               onClick={() => navigateToSettings('chatbox-ai?view=login')}
             />
           ),
-          OpenClaimFreePlanButton: <ClaimFreePlanLink linkStyle={linkStyle} />,
+          OpenSettingButton: (
+            <Link
+              component="button"
+              type="button"
+              style={linkStyle}
+              onClick={() => navigateToSettings('chatbox-ai?view=licenseKey')}
+            />
+          ),
           OpenManualLicenseButton: (
             <Link
               component="button"
@@ -172,14 +123,7 @@ export const ChatboxAIErrorMessage: FC<ChatboxAIErrorMessageProps> = ({
             className={linkStyle ? 'cursor-pointer' : 'cursor-pointer italic'}
             style={linkStyle}
             onClick={() => {
-              platform.openLink(
-                buildChatboxUrl(
-                  `/redirect_app/view_more_plans/${settingActions.getLanguage()}?utm_source=app&utm_content=${trackingSource}`
-                )
-              )
-              trackingEvent('click_view_more_plans_button_from_upgrade_error_tips', {
-                event_category: 'user',
-              })
+              navigateToSettings('/default-models')
             }}
           />
         ),

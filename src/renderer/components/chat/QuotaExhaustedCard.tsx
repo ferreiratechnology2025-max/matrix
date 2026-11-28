@@ -7,7 +7,7 @@ import type { QuotaCardAction, QuotaCardKind } from './message-error-presentatio
 interface QuotaExhaustedCardProps {
   kind: QuotaCardKind
   action: QuotaCardAction
-  onAction: () => void
+  onAction?: () => void
   onConfigureOcr?: () => void
   title?: string
   description?: string
@@ -16,7 +16,6 @@ interface QuotaExhaustedCardProps {
 
 export function QuotaExhaustedCard({
   kind,
-  action,
   onAction,
   onConfigureOcr,
   title,
@@ -25,29 +24,8 @@ export function QuotaExhaustedCard({
 }: QuotaExhaustedCardProps) {
   const { t } = useTranslation()
   const isOcrQuota = kind === 'ocr-quota-exhausted' || kind === 'free-ocr-quota-exhausted'
-  const isFreeQuota = kind === 'free-quota-exhausted' || kind === 'free-ocr-quota-exhausted'
-  const shouldBuyExpansionPack = action === 'buy-expansion-pack' && !isFreeQuota
 
-  let description: string
-  if (kind === 'ocr-quota-exhausted') {
-    description = shouldBuyExpansionPack
-      ? t(
-          'The current model uses Chatbox AI OCR to process images, and its quota for the current period is used up. Buy an expansion pack or change the default OCR model to continue.'
-        )
-      : t(
-          'The current model uses Chatbox AI OCR to process images, and its quota for the current period is used up. Upgrade your plan or change the default OCR model to continue.'
-        )
-  } else if (kind === 'free-ocr-quota-exhausted') {
-    description = t(
-      "The current model uses Chatbox AI OCR to process images, and today's free OCR points are used up. Free points reset daily; upgrade your plan or change the default OCR model to continue."
-    )
-  } else if (isFreeQuota) {
-    description = t("Today's free points are used up. Free points reset daily; upgrade your plan to continue now.")
-  } else {
-    description = shouldBuyExpansionPack
-      ? t('Your quota for the current period is used up. Buy an expansion pack to continue.')
-      : t('Your quota for the current period is used up. Upgrade your plan to continue.')
-  }
+  const description = isOcrQuota ? t('Chatbox AI OCR points are used up') : t('Your points are used up')
 
   return (
     <Paper
@@ -83,21 +61,23 @@ export function QuotaExhaustedCard({
           </Stack>
 
           <Group mt={10} gap={8}>
-            <Button
-              h={32}
-              px={14}
-              radius={6}
-              size="xs"
-              rightSection={<IconArrowUpRight size={14} stroke={2} />}
-              onClick={onAction}
-              style={{
-                fontWeight: 600,
-                color: 'var(--chatbox-tint-white)',
-                background: 'var(--chatbox-background-brand-primary)',
-              }}
-            >
-              {shouldBuyExpansionPack ? t('Buy expansion pack') : t('Upgrade plan')}
-            </Button>
+            {onAction && (
+              <Button
+                h={32}
+                px={14}
+                radius={6}
+                size="xs"
+                rightSection={<IconArrowUpRight size={14} stroke={2} />}
+                onClick={onAction}
+                style={{
+                  fontWeight: 600,
+                  color: 'var(--chatbox-tint-white)',
+                  background: 'var(--chatbox-background-brand-primary)',
+                }}
+              >
+                {t('Switch model')}
+              </Button>
+            )}
             {isOcrQuota && onConfigureOcr && (
               <Button h={32} px={14} radius={6} size="xs" variant="light" onClick={onConfigureOcr}>
                 {t('OCR model settings')}

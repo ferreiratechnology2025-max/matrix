@@ -7,14 +7,14 @@ import { fireEvent, render, screen } from '@/test-utils'
 import zhHans from '../../../../../packages/chatbox-i18n/src/locales/zh-Hans/translation.json'
 import { ImageGenerationErrorTips } from './ImageGenerationErrorTips'
 
-const mocks = vi.hoisted(() => ({ plan: 'pro', open: vi.fn(), localized: false }))
+const mocks = vi.hoisted(() => ({ plan: 'pro', open: vi.fn(), localized: false, navigateToSettings: vi.fn() }))
 vi.mock('@/stores/settingsStore', () => ({
   useSettingsStore: (selector: (state: unknown) => unknown) => selector({ licenseDetail: { plan: mocks.plan } }),
 }))
 vi.mock('@/platform', () => ({ default: { openLink: mocks.open } }))
 vi.mock('@/packages/remote', () => ({ buildChatboxUrl: (path: string) => `https://chatboxai.app${path}` }))
 vi.mock('@/stores/settingActions', () => ({ getLanguage: () => 'zh-Hans' }))
-vi.mock('@/modals/settings-navigation', () => ({ navigateToSettings: vi.fn() }))
+vi.mock('@/modals/settings-navigation', () => ({ navigateToSettings: mocks.navigateToSettings }))
 vi.mock('@/packages/event', () => ({ trackingEvent: vi.fn() }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -50,7 +50,7 @@ beforeEach(() => {
   mocks.localized = false
 })
 describe('image points error actions', () => {
-  it.each(['lite', 'pro', 'pro_plus'])('renders the specified Chinese quota and points explanation for %s', (plan) => {
+  it.each(['lite', 'pro', 'pro_plus'])('renders neutral Chinese quota and points copy for %s', (plan) => {
     mocks.plan = plan
     mocks.localized = true
     render(
@@ -58,16 +58,11 @@ describe('image points error actions', () => {
         <ImageGenerationErrorTips record={record} onRetry={vi.fn()} isRetrying={false} />
       </MantineProvider>
     )
-    const expected =
-      '本月生图额度已用完，且因点数不足无法消耗计算点数生图。\n' +
-      (plan === 'pro_plus' ? '请购买扩展包获得更多点数。' : '请升级套餐或购买扩展包。')
-    const description = screen.getByText((_, element) => element?.textContent === expected)
-    expect(description.textContent).toBe(expected)
-    expect(description.style.whiteSpace).toBe('pre-line')
     expect(screen.getByText('点数不足')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: '升级套餐' }) !== null).toBe(plan !== 'pro_plus')
+    expect(screen.getByText('点数已用完')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '升级套餐' })).toBeNull()
   })
-  it.each(['lite', 'pro', 'pro_plus'])('shows the approved actions for %s and links to localized pages', (plan) => {
+  it.each(['lite', 'pro', 'pro_plus'])('shows neutral actions for %s without opening commercial pages', (plan) => {
     mocks.plan = plan
     const retry = vi.fn()
     render(
@@ -76,13 +71,10 @@ describe('image points error actions', () => {
       </MantineProvider>
     )
     expect(screen.getByText('Insufficient points')).toBeTruthy()
-    expect(screen.getAllByRole('button')).toHaveLength(plan === 'pro_plus' ? 2 : 3)
-    if (plan !== 'pro_plus') {
-      fireEvent.click(screen.getByRole('button', { name: 'Upgrade plan' }))
-      expect(mocks.open).toHaveBeenCalledWith('https://chatboxai.app/zh/pricing')
-    }
-    fireEvent.click(screen.getByRole('button', { name: 'Buy expansion pack' }))
-    expect(mocks.open).toHaveBeenCalledWith('https://chatboxai.app/zh/user')
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Switch model' }))
+    expect(mocks.navigateToSettings).toHaveBeenCalledWith('/default-models')
+    expect(mocks.open).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(retry).toHaveBeenCalledOnce()
   })
@@ -100,11 +92,6 @@ describe('image points error actions', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(retry).not.toHaveBeenCalled()
-    expect(
-      screen.getByText(
-        'Your monthly image quota is used up, and you do not have enough compute points to generate images.\nPlease buy an expansion pack for more points.',
-        { normalizer: (text) => text }
-      )
-    ).toBeTruthy()
+    expect(screen.getByText('Your points are used up', { normalizer: (text) => text })).toBeTruthy()
   })
 })

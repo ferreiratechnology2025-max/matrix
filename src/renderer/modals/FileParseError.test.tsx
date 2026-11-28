@@ -137,36 +137,39 @@ describe('FileParseError', () => {
     mockSettingsState.licenseDetail = undefined
   })
 
-  test.each([
-    ['pro', 'Upgrade plan'],
-    ['pro_plus', 'Buy expansion pack'],
-  ])('offers the %s plan its purchase option when cloud parsing runs out of points', async (plan, actionLabel) => {
-    mockSettingsState.licenseDetail = { plan }
-    showFileParseError('token_quota_exhausted', 'lecture.pdf')
+  test.each(['pro', 'pro_plus'])(
+    'offers the %s plan a neutral parser-settings path when points run out',
+    async (plan) => {
+      mockSettingsState.licenseDetail = { plan }
+      showFileParseError('token_quota_exhausted', 'lecture.pdf')
 
-    expect(await screen.findByText('Your points are used up')).toBeTruthy()
-    fireEvent.click(screen.getByText(actionLabel))
+      expect(await screen.findAllByText('Your points are used up')).toHaveLength(2)
+      fireEvent.click(screen.getByRole('button', { name: 'Switch model' }))
 
-    expect(mockOpenLink).toHaveBeenCalledWith(expect.stringContaining('/redirect_app/view_more_plans/en'))
-  })
+      expect(mockNavigateToSettings).toHaveBeenCalledWith('/document-parser')
+      expect(mockOpenLink).not.toHaveBeenCalled()
+    }
+  )
 
-  test('offers free users an upgrade when the daily free points run out', async () => {
+  test('offers free users a neutral parser-settings path when daily points run out', async () => {
     mockSettingsState.licenseDetail = { plan: 'pro_plus' }
     showFileParseError('free_token_quota_exhausted', 'lecture.pdf')
 
-    expect(await screen.findByText('Upgrade plan')).toBeTruthy()
+    expect(await screen.findAllByText('Your points are used up')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Switch model' }))
+    expect(mockNavigateToSettings).toHaveBeenCalledWith('/document-parser')
+    expect(screen.queryByText('Upgrade plan')).toBeNull()
     expect(screen.queryByText('Buy expansion pack')).toBeNull()
   })
 
-  test('explains an expired plan and links to the plans page', async () => {
+  test('explains an expired plan without opening a commercial plans page', async () => {
     showFileParseError('expired_license', 'lecture.pdf')
 
     expect(
       await screen.findByText('Your license has expired. Please check your subscription or purchase a new one.')
     ).toBeTruthy()
-    fireEvent.click(screen.getByText('View More Plans'))
-
-    expect(mockOpenLink).toHaveBeenCalledWith(expect.stringContaining('/redirect_app/view_more_plans/en'))
+    expect(screen.queryByText('View More Plans')).toBeNull()
+    expect(mockOpenLink).not.toHaveBeenCalled()
   })
 
   test('lets desktop users switch parsers when Chatbox AI parsing has no account license', async () => {

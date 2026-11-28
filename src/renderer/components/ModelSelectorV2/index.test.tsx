@@ -145,7 +145,7 @@ describe('Pro trial model selector', () => {
     vi.setSystemTime(Date.parse(expiresAt) + 1000)
     fireEvent.click(screen.getByRole('button', { name: 'Choose model' }))
     expect(screen.queryByText('On trial: ends {{time}}')).toBeNull()
-    expect(screen.queryByText('Upgrade to Pro')).not.toBeNull()
+    expect(screen.queryByText('Upgrade to Pro')).toBeNull()
     expect(screen.getByRole('button', { name: 'advanced-one' }).getAttribute('data-locked')).toBe('true')
     expect(screen.queryByRole('button', { name: 'advanced-two' })).toBeNull()
   })

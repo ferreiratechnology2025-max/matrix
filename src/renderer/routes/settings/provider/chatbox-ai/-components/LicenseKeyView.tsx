@@ -1,12 +1,5 @@
 import { Alert, Button, Flex, Paper, PasswordInput, Stack, Text, Title, UnstyledButton } from '@mantine/core'
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconCircleCheckFilled,
-  IconExclamationCircle,
-  IconExternalLink,
-  IconHelp,
-} from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowRight, IconExclamationCircle, IconExternalLink, IconHelp } from '@tabler/icons-react'
 import { forwardRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
@@ -241,111 +234,42 @@ export const LicenseKeyView = forwardRef<HTMLDivElement, LicenseKeyViewProps>(({
                         ? t('You have no more Chatbox AI quota left today.')
                         : t('You have no more Chatbox AI quota left this month.')}
                     </Text>
-
-                    <a
-                      href={buildChatboxUrl(
-                        `/redirect_app/manage_license/${language}/${memorizedManualLicenseKey}?utm_source=app&utm_content=provider_cb_key_no_quota`
-                      )}
-                      target="_blank"
-                      className="ml-auto flex flex-row items-center gap-xxs"
-                    >
-                      <Text span fw={600} className="whitespace-nowrap">
-                        {t('get more')}
-                      </Text>
-                      <ScalableIcon icon={IconArrowRight} />
-                    </a>
                   </Flex>
                 </Alert>
               )}
 
-            <Flex gap="xs" align="center">
-              <Button
-                variant="outline"
-                flex={1}
-                onClick={() => {
-                  platform.openLink(
-                    buildChatboxUrl(
-                      `/redirect_app/manage_license/${language}?utm_source=app&utm_content=provider_cb_key_manage_license`
-                    )
+            <Button
+              variant="outline"
+              fullWidth
+              onClick={() => {
+                platform.openLink(
+                  buildChatboxUrl(
+                    `/redirect_app/manage_license/${language}?utm_source=app&utm_content=provider_cb_key_manage_license`
                   )
-                  trackingEvent('click_manage_license_button', { event_category: 'user' })
-                }}
-              >
-                {t('Manage License')}
-              </Button>
-              <Button
-                variant="outline"
-                flex={1}
-                onClick={() => {
-                  platform.openLink(
-                    buildChatboxUrl(
-                      `/redirect_app/view_more_plans/${language}?utm_source=app&utm_content=provider_cb_key_more_plans`
-                    )
-                  )
-                  trackingEvent('click_view_more_plans_button', { event_category: 'user' })
-                }}
-              >
-                {t('View More Plans')}
-              </Button>
-            </Flex>
+                )
+                trackingEvent('click_manage_license_button', { event_category: 'user' })
+              }}
+            >
+              {t('Manage License')}
+            </Button>
           </>
         ) : (
           <>
             {/* chatboxai not activated */}
-            <Paper shadow="xs" p="sm" withBorder className="bg-chatbox-background-raised">
-              <Stack gap="sm">
-                <Text fw="600" c="chatbox-brand">
-                  {t('Chatbox AI offers a user-friendly AI solution to help you enhance productivity')}
-                </Text>
-                <Stack>
-                  {[
-                    t('Smartest AI-Powered Services for Rapid Access'),
-                    t('Vision, Drawing, File Understanding and more'),
-                    t('Hassle-free setup'),
-                    t('Ideal for work and study'),
-                  ].map((item) => (
-                    <Flex key={item} gap="xs" align="center">
-                      <ScalableIcon
-                        icon={IconCircleCheckFilled}
-                        className=" flex-shrink-0 flex-grow-0 text-chatbox-tint-brand"
-                      />
-                      <Text>{item}</Text>
-                    </Flex>
-                  ))}
-                </Stack>
-              </Stack>
-            </Paper>
-
-            <Flex gap="xs" align="center">
-              <Button
-                variant="outline"
-                flex={1}
-                onClick={() => {
-                  platform.openLink(
-                    buildChatboxUrl(
-                      `/redirect_app/get_license/${language}?utm_source=app&utm_content=provider_cb_key_get_license`
-                    )
+            <Button
+              variant="outline"
+              fullWidth
+              onClick={() => {
+                platform.openLink(
+                  buildChatboxUrl(
+                    `/redirect_app/manage_license/${language}?utm_source=app&utm_content=provider_cb_key_retrieve`
                   )
-                  trackingEvent('click_get_license_button', { event_category: 'user' })
-                }}
-              >
-                {t('Get License')}
-              </Button>
-              <Button
-                variant="outline"
-                flex={1}
-                onClick={() => {
-                  platform.openLink(
-                    buildChatboxUrl(
-                      `/redirect_app/manage_license/${language}?utm_source=app&utm_content=provider_cb_key_retrieve`
-                    )
-                  )
-                  trackingEvent('click_retrieve_license_button', { event_category: 'user' })
-                }}
-              >
-                {t('Retrieve License')}
-              </Button>
-            </Flex>
+                )
+                trackingEvent('click_retrieve_license_button', { event_category: 'user' })
+              }}
+            >
+              {t('Manage License')}
+            </Button>
           </>
         )}
       </Stack>

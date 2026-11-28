@@ -286,24 +286,6 @@ export function LicenseDetailCard({
           <Flex gap="xs" align="center" c="chatbox-primary">
             <ScalableIcon icon={IconAlertTriangle} className="flex-shrink-0" />
             <Text>{t('Your license has expired. You can continue using your expansion pack.')}</Text>
-            <UnstyledButton
-              onClick={() =>
-                void handleOpenAuthLink(
-                  'renew-license',
-                  buildChatboxUrl(
-                    `/redirect_app/manage_license/${language}/?utm_source=app&utm_content=${utmContent}_expired`
-                  )
-                )
-              }
-              disabled={pendingAction !== null}
-              className="ml-auto flex flex-row items-center gap-xxs"
-              style={{ opacity: pendingAction === 'renew-license' ? 0.6 : 1 }}
-            >
-              <Text span fw={600} className="whitespace-nowrap">
-                {pendingAction === 'renew-license' ? t('Loading...') : t('Renew License')}
-              </Text>
-              <ScalableIcon icon={IconArrowRight} />
-            </UnstyledButton>
           </Flex>
         </Alert>
       )}
@@ -344,17 +326,18 @@ export function LicenseDetailCard({
           remaining={licenseDetail.expansion_pack_limit > 0 ? expansionRemaining : undefined}
           total={licenseDetail.expansion_pack_limit > 0 ? licenseDetail.expansion_pack_limit : undefined}
           mutedValue={licenseDetail.expansion_pack_limit > 0 ? undefined : (t('No Expansion Pack') as string)}
-          actionLabel={(licenseDetail.expansion_pack_limit > 0 ? t('View Details') : t('Buy')) as string}
-          actionLoading={pendingAction === 'view-expansion-pack'}
-          onAction={() =>
-            void handleOpenAuthLink(
-              'view-expansion-pack',
-              buildChatboxUrl(
-                licenseDetail.expansion_pack_limit > 0
-                  ? `/redirect_app/manage_license/${language}/?utm_source=app&utm_content=${utmContent}_expansion`
-                  : `/redirect_app/view_more_plans/${language}/?utm_source=app&utm_content=${utmContent}_expansion`
-              )
-            )
+          actionLabel={licenseDetail.expansion_pack_limit > 0 ? (t('View Details') as string) : undefined}
+          actionLoading={licenseDetail.expansion_pack_limit > 0 && pendingAction === 'view-expansion-pack'}
+          onAction={
+            licenseDetail.expansion_pack_limit > 0
+              ? () =>
+                  void handleOpenAuthLink(
+                    'view-expansion-pack',
+                    buildChatboxUrl(
+                      `/redirect_app/manage_license/${language}/?utm_source=app&utm_content=${utmContent}_expansion`
+                    )
+                  )
+              : undefined
           }
           icon={<ExpansionPackIcon />}
         />

@@ -26,18 +26,17 @@ vi.mock('react-i18next', () => ({
 }))
 
 describe('QuotaExhaustedCard', () => {
-  test('supports image quota copy and secondary actions without enabling an in-flight retry', () => {
-    const onBuy = vi.fn()
+  test('supports image quota copy and neutral secondary actions without enabling an in-flight retry', () => {
+    const onSwitchModel = vi.fn()
     const onRetry = vi.fn()
     render(
       <MantineProvider>
         <QuotaExhaustedCard
           kind="quota-exhausted"
           action="upgrade-plan"
-          onAction={vi.fn()}
           description="Image points are insufficient."
           secondaryActions={[
-            { label: 'Buy expansion pack', onClick: onBuy },
+            { label: 'Switch model', onClick: onSwitchModel },
             { label: 'Retry', onClick: onRetry, loading: true },
           ]}
         />
@@ -45,27 +44,27 @@ describe('QuotaExhaustedCard', () => {
     )
 
     expect(screen.getByText('Image points are insufficient.')).toBeTruthy()
-    expect(screen.getAllByRole('button')).toHaveLength(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Buy expansion pack' }))
-    expect(onBuy).toHaveBeenCalledOnce()
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Switch model' }))
+    expect(onSwitchModel).toHaveBeenCalledOnce()
     const retry = screen.getByRole('button', { name: 'Retry' })
     expect(retry.hasAttribute('disabled')).toBe(true)
     fireEvent.click(retry)
     expect(onRetry).not.toHaveBeenCalled()
   })
 
-  test('renders a normal status card and dispatches the upgrade action', () => {
-    const onUpgrade = vi.fn()
+  test('renders a normal status card and dispatches the switch-model action', () => {
+    const onSwitchModel = vi.fn()
     render(
       <MantineProvider>
-        <QuotaExhaustedCard kind="quota-exhausted" action="upgrade-plan" onAction={onUpgrade} />
+        <QuotaExhaustedCard kind="quota-exhausted" action="upgrade-plan" onAction={onSwitchModel} />
       </MantineProvider>
     )
 
     expect(screen.getByRole('status')).toBeTruthy()
     expect(screen.queryByRole('alert')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Upgrade plan' }))
-    expect(onUpgrade).toHaveBeenCalledOnce()
+    fireEvent.click(screen.getByRole('button', { name: 'Switch model' }))
+    expect(onSwitchModel).toHaveBeenCalledOnce()
   })
 
   test('is a translucent glass fill whose background comes from classes, not inline styles', () => {
@@ -80,29 +79,27 @@ describe('QuotaExhaustedCard', () => {
     expect(card.style.backgroundColor).toBe('')
   })
 
-  test('offers an expansion pack after Pro+ quota is exhausted', () => {
-    const onAction = vi.fn()
+  test('keeps exhausted quota copy factual and offers a switch-model action', () => {
+    const onSwitchModel = vi.fn()
     render(
       <MantineProvider>
-        <QuotaExhaustedCard kind="quota-exhausted" action="buy-expansion-pack" onAction={onAction} />
+        <QuotaExhaustedCard kind="quota-exhausted" action="buy-expansion-pack" onAction={onSwitchModel} />
       </MantineProvider>
     )
 
-    expect(
-      screen.getByText('Your quota for the current period is used up. Buy an expansion pack to continue.')
-    ).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Buy expansion pack' }))
-    expect(onAction).toHaveBeenCalledOnce()
+    expect(screen.getAllByText('Your points are used up')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Switch model' }))
+    expect(onSwitchModel).toHaveBeenCalledOnce()
   })
 
-  test('uses daily-reset copy for Free quota exhaustion', () => {
+  test('uses neutral copy for Free quota exhaustion', () => {
     render(
       <MantineProvider>
         <QuotaExhaustedCard kind="free-quota-exhausted" action="upgrade-plan" onAction={vi.fn()} />
       </MantineProvider>
     )
 
-    expect(screen.getByText(/Free points reset daily/)).toBeTruthy()
+    expect(screen.getAllByText('Your points are used up')).toHaveLength(2)
   })
 
   test('explains Chatbox AI OCR quota exhaustion and opens OCR model settings', () => {
@@ -118,12 +115,12 @@ describe('QuotaExhaustedCard', () => {
       </MantineProvider>
     )
 
-    expect(screen.getByText(/uses Chatbox AI OCR to process images/)).toBeTruthy()
+    expect(screen.getAllByText('Chatbox AI OCR points are used up')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'OCR model settings' }))
     expect(onConfigureOcr).toHaveBeenCalledOnce()
   })
 
-  test('uses daily-reset copy for free Chatbox AI OCR quota exhaustion', () => {
+  test('uses neutral copy for free Chatbox AI OCR quota exhaustion', () => {
     render(
       <MantineProvider>
         <QuotaExhaustedCard
@@ -135,7 +132,6 @@ describe('QuotaExhaustedCard', () => {
       </MantineProvider>
     )
 
-    expect(screen.getByText(/today's free OCR points are used up/)).toBeTruthy()
-    expect(screen.getByText(/Free points reset daily/)).toBeTruthy()
+    expect(screen.getAllByText('Chatbox AI OCR points are used up')).toHaveLength(2)
   })
 })

@@ -1,13 +1,13 @@
 import { Box, Button, Flex, Progress, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { navigateToSettings } from '@/modals/settings-navigation'
 import {
   formatComputePointsRemainingRatio,
   getComputePointsRemainingRatio,
 } from '@/packages/chatbox-cli/compute-points'
-import { buildChatboxUrl, getLicenseDetailRealtime } from '@/packages/remote'
-import platform from '@/platform'
-import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
+import { getLicenseDetailRealtime } from '@/packages/remote'
+import { useSettingsStore } from '@/stores/settingsStore'
 import { uiStore, useUIStore } from '@/stores/uiStore'
 
 const LOW_QUOTA_RATIO = 0.05
@@ -15,7 +15,6 @@ const LOW_QUOTA_RATIO = 0.05
 /** Sidebar card for low license points when no expansion-pack points remain. */
 export function SidebarLowQuotaReminder() {
   const { t, i18n } = useTranslation()
-  const language = useLanguage()
   const licenseKey = useSettingsStore((state) => state.licenseKey)
   const dismissedPeriod = useUIStore((state) => state.lowQuotaReminderDismissedPeriod)
 
@@ -70,16 +69,8 @@ export function SidebarLowQuotaReminder() {
         >
           {t('Close')}
         </Button>
-        <Button
-          size="compact-xs"
-          variant="subtle"
-          onClick={() =>
-            platform.openLink(
-              buildChatboxUrl(`/redirect_app/view_more_plans/${language}?utm_source=app&utm_content=sidebar_low_quota`)
-            )
-          }
-        >
-          {detail.plan === 'pro_plus' ? t('Buy expansion pack') : t('Upgrade plan')}
+        <Button size="compact-xs" variant="subtle" onClick={() => navigateToSettings('/default-models')}>
+          {t('Switch model')}
         </Button>
       </Flex>
     </Box>

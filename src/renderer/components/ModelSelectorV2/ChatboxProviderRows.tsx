@@ -5,9 +5,7 @@ import { IconChevronDown } from '@tabler/icons-react'
 import clsx from 'clsx'
 import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import { trackProTrialUpgradeClick, trackUpgradeModelClick } from '@/analytics/model-selection'
 import type { ChatboxAIModelList } from '@/packages/remote'
-import platform from '@/platform'
 import { ScalableIcon } from '../common/ScalableIcon'
 import {
   type ChatboxAIGroupView,
@@ -16,7 +14,7 @@ import {
   isChatboxAIModelLocked,
   modelMatchesSearch,
 } from './chatboxCatalog'
-import { FALLBACK_UPGRADE_URL, MOBILE_TAP_RESET_STYLE } from './constants'
+import { MOBILE_TAP_RESET_STYLE } from './constants'
 import { getGroupLabel, toProviderModelInfo } from './helpers'
 import { ModelRow } from './ModelRow'
 import { ProviderRowHeader } from './ProviderRowHeader'
@@ -53,8 +51,6 @@ export function ChatboxProviderRows({
   onDesktopDetailOpen,
   onDesktopDetailClose,
   onDisabledSelect,
-  onClaimProTrial,
-  pageName,
 }: {
   catalog: ChatboxAIModelList
   provider: { id: string; name: string }
@@ -190,38 +186,8 @@ export function ChatboxProviderRows({
             <Text span fw={650} size="sm" lh={1.15}>
               {getGroupLabel(group.id, t)}:
             </Text>
-            {group.isLocked && isChatboxAIAdvancedGroup(group.id) && (
-              <Text
-                span
-                td="underline"
-                c="chatbox-brand"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  if (proTrial.canClaim) {
-                    onClaimProTrial()
-                    return
-                  }
-                  if (pageName && selectedModelId) {
-                    trackUpgradeModelClick(pageName, 'list_model', selectedModelId)
-                  }
-                  proTrial.reportUpgradeClick(selectedModelId)
-                  platform.openLink(catalog.links?.upgrade || FALLBACK_UPGRADE_URL)
-                }}
-              >
-                {proTrial.canClaim ? t('Free trial for a limited time') : t('Upgrade to Pro')}
-              </Text>
-            )}
             {proTrial.activeUntil && isChatboxAIAdvancedGroup(group.id) && (
-              <Text
-                span
-                td="underline"
-                c="chatbox-brand"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  if (pageName) trackProTrialUpgradeClick(pageName, selectedModelId)
-                  platform.openLink(catalog.links?.upgrade || FALLBACK_UPGRADE_URL)
-                }}
-              >
+              <Text span c="chatbox-tertiary">
                 {t('On trial: ends {{time}}', { time: proTrial.activeUntil })}
               </Text>
             )}

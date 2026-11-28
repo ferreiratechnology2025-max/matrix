@@ -10,11 +10,6 @@ import LinkTargetBlank from '@/components/common/Link'
 import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { useCopied } from '@/hooks/useCopied'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { trackingEvent } from '@/packages/event'
-import { buildChatboxUrl } from '@/packages/remote'
-import platform from '@/platform'
-import * as settingActions from '@/stores/settingActions'
-import { useSettingsStore } from '@/stores/settingsStore'
 
 export interface ImageGenerationErrorTipsProps {
   record: ImageGeneration
@@ -45,8 +40,7 @@ function ImageGenerationTaskErrorMessage({ errorCode }: { errorCode: ImageGenera
 }
 
 export function ImageGenerationErrorTips({ record, onRetry, isRetrying }: ImageGenerationErrorTipsProps) {
-  const { t, i18n } = useTranslation()
-  const plan = useSettingsStore((state) => state.licenseDetail?.plan)
+  const { t } = useTranslation()
 
   const chatboxAIErrorDetail =
     typeof record.errorCode === 'number' ? ChatboxAIAPIError.getDetail(record.errorCode) : null
@@ -63,28 +57,14 @@ export function ImageGenerationErrorTips({ record, onRetry, isRetrying }: ImageG
     chatboxAIErrorDetail && ['license_not_found', 'expired_license'].includes(chatboxAIErrorDetail.name)
 
   if (chatboxAIErrorDetail?.name === 'image_points_insufficient' || record.errorCode === 'image_points_insufficient') {
-    const canUpgrade = plan === 'lite' || plan === 'pro' || plan === 'free'
-    const locale = i18n.language.startsWith('zh') ? 'zh' : 'en'
-    const buy = () => platform.openLink(buildChatboxUrl(`/${locale}/user`))
     return (
       <QuotaExhaustedCard
         kind="quota-exhausted"
         title={t<string>('Insufficient points')}
-        description={
-          canUpgrade
-            ? t<string>(
-                'Your monthly image quota is used up, and you do not have enough compute points to generate images.\nPlease upgrade your plan or buy an expansion pack.'
-              )
-            : t<string>(
-                'Your monthly image quota is used up, and you do not have enough compute points to generate images.\nPlease buy an expansion pack for more points.'
-              )
-        }
-        action={canUpgrade ? 'upgrade-plan' : 'buy-expansion-pack'}
-        onAction={canUpgrade ? () => platform.openLink(buildChatboxUrl(`/${locale}/pricing`)) : buy}
-        secondaryActions={[
-          ...(canUpgrade ? [{ label: t('Buy expansion pack'), onClick: buy }] : []),
-          { label: t('Retry'), onClick: onRetry, loading: isRetrying },
-        ]}
+        description={t<string>('Your points are used up')}
+        action="upgrade-plan"
+        onAction={() => navigateToSettings('/default-models')}
+        secondaryActions={[{ label: t('Retry'), onClick: onRetry, loading: isRetrying }]}
       />
     )
   }
@@ -116,16 +96,7 @@ export function ImageGenerationErrorTips({ record, onRetry, isRetrying }: ImageG
                   component="span"
                   className="cursor-pointer underline"
                   c="chatbox-brand"
-                  onClick={() => {
-                    platform.openLink(
-                      buildChatboxUrl(
-                        `/redirect_app/view_more_plans/${settingActions.getLanguage()}?utm_source=app&utm_content=image_creator_upgrade_required`
-                      )
-                    )
-                    trackingEvent('click_view_more_plans_button_from_image_creator', {
-                      event_category: 'user',
-                    })
-                  }}
+                  onClick={() => navigateToSettings('/default-models')}
                 />
               ),
               LinkToHomePage: <LinkTargetBlank href="https://chatboxai.app" />,

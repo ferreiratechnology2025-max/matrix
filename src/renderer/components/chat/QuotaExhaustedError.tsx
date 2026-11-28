@@ -1,12 +1,10 @@
 import type { ChatboxAIPlanType, Message } from '@shared/types'
 import { useCallback, useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ChatTrackingContext } from '@/analytics/chat'
 import { trackTokenExhaustedCard } from '@/analytics/token-exhausted-card'
 import { rendererApplication } from '@/app/renderer-application'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { buildChatboxUrl } from '@/packages/remote'
-import platform from '@/platform'
-import { useLanguage } from '@/stores/settingsStore'
 import type { MessageErrorPresentation } from './message-error-presentation'
 import { QuotaExhaustedCard } from './QuotaExhaustedCard'
 
@@ -21,7 +19,7 @@ export function QuotaExhaustedError(props: {
   presentation: QuotaPresentation
 }) {
   const { msg, sessionId, licensePlan, presentation } = props
-  const language = useLanguage()
+  const { t } = useTranslation()
   const sessionQuery = useSessionHeader(sessionId ?? null)
   const trackingMode = sessionQuery.isFetched
     ? sessionQuery.session?.settings?.agentMode?.value === 'on'
@@ -54,7 +52,11 @@ export function QuotaExhaustedError(props: {
     })
   }, [presentation.action, trackingContext, trackingPlan])
 
-  const handleAction = useCallback(() => {
+  const handleConfigureOcr = useCallback(() => {
+    navigateToSettings('/default-models')
+  }, [])
+
+  const handleSwitchModel = useCallback(() => {
     if (trackingContext) {
       trackTokenExhaustedCard('click', {
         ...trackingContext,
@@ -62,21 +64,15 @@ export function QuotaExhaustedError(props: {
         plan: trackingPlan,
       })
     }
-    platform.openLink(
-      buildChatboxUrl(`/redirect_app/view_more_plans/${language}?utm_source=app&utm_content=msg_quota_exhausted`)
-    )
-  }, [language, presentation.action, trackingContext, trackingPlan])
-
-  const handleConfigureOcr = useCallback(() => {
     navigateToSettings('/default-models')
-  }, [])
+  }, [presentation.action, trackingContext, trackingPlan])
 
   return (
     <QuotaExhaustedCard
       kind={presentation.cardKind}
       action={presentation.action}
-      onAction={handleAction}
       onConfigureOcr={handleConfigureOcr}
+      secondaryActions={[{ label: t('Switch model'), onClick: handleSwitchModel }]}
     />
   )
 }

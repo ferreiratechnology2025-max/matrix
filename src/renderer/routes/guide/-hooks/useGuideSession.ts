@@ -556,8 +556,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
    *
    * Branches the rendered UI:
    * - has license: stream celebration immediately (terminal state).
-   * - no license: stream the Claim Free Plan CTA. Polling and waiting only kicks in if/when the user
-   *   actually clicks Claim — see onClaimStart below.
+   * - no license: keep the user in the local/custom provider setup flow.
    */
   const markGuideCompleted = useCallback(async () => {
     if (completionTriggeredRef.current) return
@@ -581,13 +580,13 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     } else {
       await streamFixedMessage(
         t(
-          "You're logged in! Claim your **free plan** below to unlock Chatbox AI features. If you have any questions, feel free to click the Help button in the bottom left corner anytime."
+          "Excellent! You're ready to explore.\n\nClick the button below to configure your API directly. If you need help later, just click the **Help** button in the sidebar. Enjoy!"
         ),
         [
           {
-            type: 'tool-show_free_trial_link',
-            toolCallId: `free-trial-link-${Date.now()}`,
-            toolName: 'show_free_trial_link',
+            type: 'tool-show_provider_settings_button',
+            toolCallId: `provider-settings-btn-${Date.now()}`,
+            toolName: 'show_provider_settings_button',
             state: 'result',
             result: { displayed: true },
           },

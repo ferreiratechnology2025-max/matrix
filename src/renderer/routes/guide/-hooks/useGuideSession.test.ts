@@ -101,23 +101,16 @@ describe('guide import choice', () => {
     ])
   })
 
-  it('keeps the free-plan flow before offering import', async () => {
+  it('offers local provider setup instead of a commercial free-plan flow', async () => {
     const { result } = renderGuide()
     await settle()
     await settle(() => result.current.selectUserType('novice'))
     await settle(() => result.current.markGuideCompleted())
-    expect(toolNames(result)).toContain('show_free_trial_link')
+    expect(toolNames(result)).toContain('show_provider_settings_button')
+    expect(toolNames(result)).not.toContain('show_free_trial_link')
     expect(toolNames(result)).not.toContain('show_import_conversations')
-    await settle(() => result.current.onClaimStart())
-    expect(toolNames(result)).toContain('show_claim_waiting')
-    await settle(() =>
-      result.current.onClaimDetected(
-        { key: 'test-new-plan' } as Parameters<typeof result.current.onClaimDetected>[0],
-        'qa@example.invalid'
-      )
-    )
-    expect(fixture.activate).toHaveBeenCalled()
-    expect(toolNames(result)).toContain('show_import_conversations')
+    expect(toolNames(result)).not.toContain('show_claim_waiting')
+    expect(fixture.activate).not.toHaveBeenCalled()
     expect(toolNames(result)).not.toContain('show_auto_new_chat_loading')
   })
 

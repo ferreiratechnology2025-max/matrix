@@ -1,5 +1,5 @@
 import NiceModal, { useModal } from '@ebay/nice-modal-react'
-import { Alert, Button, Stack, Text } from '@mantine/core'
+import { Alert, Stack, Text } from '@mantine/core'
 import {
   LOCAL_PARSER_FILE_TOO_LARGE_ERROR,
   LOCAL_PARSER_MAX_PDF_FILE_SIZE_LABEL,
@@ -13,7 +13,6 @@ import { AdaptiveModal } from '@/components/common/AdaptiveModal'
 import LinkTargetBlank from '@/components/common/Link'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { trackingEvent } from '@/packages/event'
 import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
 import {
@@ -56,17 +55,6 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
       : accountError === 'free-points-exhausted'
         ? 'free-quota-exhausted'
         : undefined
-
-  const openMorePlans = () => {
-    platform.openLink(
-      buildChatboxUrl(
-        `/redirect_app/view_more_plans/${settingActions.getLanguage()}?utm_source=app&utm_content=file_parse_error`
-      )
-    )
-    trackingEvent('click_view_more_plans_button_from_file_parse_error', {
-      event_category: 'user',
-    })
-  }
 
   // 错误提示内容
   const renderErrorTips = () => {
@@ -147,7 +135,15 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
             />
           ),
           OpenExtensionSettingButton: <span />,
-          OpenMorePlanButton: <a className={SETTINGS_GUIDANCE_ANCHOR_CLASS} onClick={openMorePlans} />,
+          OpenMorePlanButton: (
+            <a
+              className={SETTINGS_GUIDANCE_ANCHOR_CLASS}
+              onClick={() => {
+                onClose()
+                navigateToSettings('/document-parser')
+              }}
+            />
+          ),
           OpenDeepSeekProviderSettingButton: (
             <button
               type="button"
@@ -201,7 +197,15 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
           <QuotaExhaustedCard
             kind={quotaCardKind}
             action={resolveQuotaCardAction(quotaCardKind, licensePlan)}
-            onAction={openMorePlans}
+            secondaryActions={[
+              {
+                label: t('Switch model'),
+                onClick: () => {
+                  onClose()
+                  navigateToSettings('/document-parser')
+                },
+              },
+            ]}
           />
         ) : (
           <Alert icon={<ScalableIcon size={20} icon={IconAlertCircle} />} color="orange" variant="light">
@@ -211,7 +215,6 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
 
         <AdaptiveModal.Actions>
           <AdaptiveModal.CloseButton onClick={onClose} />
-          {accountError === 'plan-expired' && <Button onClick={openMorePlans}>{t('View More Plans')}</Button>}
         </AdaptiveModal.Actions>
       </Stack>
     </AdaptiveModal>

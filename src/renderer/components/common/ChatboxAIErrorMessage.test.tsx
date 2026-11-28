@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest'
@@ -57,12 +57,11 @@ function show(errorCode: number) {
   )
 }
 
-it('opens the upgrade page when the plan does not support the model', () => {
+it('routes unsupported-model errors to model settings without opening a commercial page', () => {
   show(20001)
   fireEvent.click(screen.getByRole('button', { name: 'upgrade' }))
-  expect(mocks.openLink).toHaveBeenCalledWith(
-    'https://chatboxai.app/redirect_app/view_more_plans/en?utm_source=app&utm_content=msg_upgrade_required'
-  )
+  expect(mocks.navigateToSettings).toHaveBeenCalledWith('/default-models')
+  expect(mocks.openLink).not.toHaveBeenCalled()
 })
 
 it.each([20003, 20004])('shows the login action for signed-out error %s', (errorCode) => {
@@ -72,14 +71,13 @@ it.each([20003, 20004])('shows the login action for signed-out error %s', (error
   expect(mocks.navigateToSettings).toHaveBeenCalledWith('chatbox-ai?view=login')
 })
 
-it.each([20003, 20004])('shows the free-plan action for signed-in error %s', (errorCode) => {
+it.each([20003, 20004])('shows neutral license-key guidance for signed-in error %s', (errorCode) => {
   mocks.loggedIn = true
   show(errorCode)
-  expect(screen.getByText('No Chatbox AI Account')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Claim Free Plan' }))
-  expect(mocks.openLinkWithAuth).toHaveBeenCalledWith(
-    'https://chatboxai.app/redirect_app/claim_free_plan/en/?utm_source=app&utm_content=msg_license_not_found_claim_free'
-  )
+  expect(screen.getByText(/license key has not been entered yet/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'click here to open Settings' }))
+  expect(mocks.navigateToSettings).toHaveBeenCalledWith('chatbox-ai?view=licenseKey')
+  expect(mocks.openLinkWithAuth).not.toHaveBeenCalled()
 })
 
 it('opens the Chatbox AI license input for a signed-in manual license error', () => {
@@ -99,33 +97,20 @@ it('keeps login guidance for a signed-out manual license error', () => {
   expect(mocks.navigateToSettings).toHaveBeenCalledWith('chatbox-ai?view=login')
 })
 
-it('shows the activation step after opening the free plan page', async () => {
+it('does not expose an activation step for the removed free-plan flow', () => {
   mocks.loggedIn = true
   show(20003)
-  fireEvent.click(screen.getByRole('button', { name: 'Claim Free Plan' }))
-  await screen.findByRole('button', { name: 'open Chatbox AI settings' })
-  fireEvent.click(screen.getByRole('button', { name: 'open Chatbox AI settings' }))
-  expect(mocks.navigateToSettings).toHaveBeenCalledWith('chatbox-ai?view=login')
+  expect(screen.queryByRole('button', { name: 'Claim Free Plan' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'open Chatbox AI settings' })).toBeNull()
+  expect(mocks.openLinkWithAuth).not.toHaveBeenCalled()
 })
 
-it('shows progress and ignores repeated clicks while opening the free plan page', async () => {
-  let finishRequest: (() => void) | undefined
-  mocks.openLinkWithAuth.mockImplementationOnce(
-    () =>
-      new Promise<void>((resolve) => {
-        finishRequest = resolve
-      })
-  )
+it('keeps the signed-in license guidance free of claim actions', () => {
   mocks.loggedIn = true
   show(20003)
-  const button = screen.getByRole('button', { name: 'Claim Free Plan' })
-  fireEvent.click(button)
-  fireEvent.click(button)
-  expect(mocks.openLinkWithAuth).toHaveBeenCalledTimes(1)
-  expect(button.hasAttribute('disabled')).toBe(true)
-  expect(screen.getByLabelText('Loading...')).toBeTruthy()
-  finishRequest?.()
-  await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false))
+  expect(screen.queryByText(/Claim|purchase|upgrade/i)).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Claim Free Plan' })).toBeNull()
+  expect(mocks.openLinkWithAuth).not.toHaveBeenCalled()
 })
 
 it.each([20048, 20050])('sends DeepSeek key error %s to the DeepSeek model provider settings', (errorCode) => {

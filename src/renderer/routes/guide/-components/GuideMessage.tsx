@@ -13,14 +13,12 @@ import type { UserLicense } from '@/packages/remote'
 import type { GuideToolPart, GuideUIMessage, UserType } from '../-hooks/useGuideSession'
 import {
   AutoNewChatLoading,
-  FreeTrialLink,
   LoginButton,
   NewChatButton,
   NewChatTip,
   ProviderSettingsButton,
   ViewLicenseButton,
 } from './ActionButton'
-import { ClaimWaitingCard } from './ClaimWaitingCard'
 import { ImportConversationsCard } from './ImportConversationsCard'
 import { SuggestedQuestions } from './SuggestedQuestions'
 import { UserTypeCards } from './UserTypeCards'
@@ -45,8 +43,6 @@ function ToolPartRenderer({
   onSelectUserType,
   onLoginSuccess,
   onQuestionClick,
-  onClaimStart,
-  onClaimDetected,
   onImportConversations,
   onSkipImport,
   disabled,
@@ -55,8 +51,6 @@ function ToolPartRenderer({
   onSelectUserType?: (type: UserType) => void
   onLoginSuccess?: () => void
   onQuestionClick?: (question: string) => void
-  onClaimStart?: () => void
-  onClaimDetected?: (license: UserLicense, email: string) => void
   onImportConversations?: () => void
   onSkipImport?: () => void
   disabled?: boolean
@@ -104,11 +98,9 @@ function ToolPartRenderer({
       return <SuggestedQuestions onQuestionClick={onQuestionClick} disabled={disabled} />
 
     case 'show_free_trial_link':
-      return <FreeTrialLink onAfterClick={onClaimStart} />
-
     case 'show_claim_waiting':
-      if (!onClaimDetected) return null
-      return <ClaimWaitingCard onClaimDetected={onClaimDetected} />
+      // Commercial claim flows are intentionally not offered in the Matrix build.
+      return null
 
     case 'mark_completed':
     case 'activate_license':
@@ -125,8 +117,6 @@ export function GuideMessage({
   onSelectUserType,
   onLoginSuccess,
   onQuestionClick,
-  onClaimStart,
-  onClaimDetected,
   onImportConversations,
   onSkipImport,
   isLastMessage,
@@ -219,8 +209,6 @@ export function GuideMessage({
                       onSelectUserType={onSelectUserType}
                       onLoginSuccess={onLoginSuccess}
                       onQuestionClick={onQuestionClick}
-                      onClaimStart={onClaimStart}
-                      onClaimDetected={onClaimDetected}
                       onImportConversations={onImportConversations}
                       onSkipImport={onSkipImport}
                       disabled={shouldDisable}
